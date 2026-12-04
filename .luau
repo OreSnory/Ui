@@ -158,9 +158,31 @@ function Library:CreateWindow(WindowConfig)
 		}
 	end
 
+	local Slides = {}
+
+	local function Slide(Options, Height)
+		local Running = Slides[Options]
+
+		if Running then
+			Running:Cancel()
+		end
+
+		local Current = Tween(Options, 0.2, {
+			Size = UDim2.new(Options.Size.X, UDim.new(0, Height))
+		})
+
+		Slides[Options] = Current
+
+		Current.Completed:Connect(function(State)
+			if State == Enum.PlaybackState.Completed and Height == 0 then
+				Options.Visible = false
+			end
+		end)
+	end
+
 	local function CloseDropdown()
 		if OpenOptions then
-			OpenOptions.Visible = false
+			Slide(OpenOptions, 0)
 			OpenElements.ScrollingEnabled = true
 			OpenOptions = nil
 			OpenBox = nil
@@ -759,9 +781,13 @@ function Library:CreateWindow(WindowConfig)
 				PaddingLeft = UDim.new(0, 10)
 			}, Options)
 
+			local function FullHeight()
+				return math.min(#OptionList, MaxVisibleOptions) * OptionHeight
+			end
+
 			local function PositionOptions()
 				local Position = Box.AbsolutePosition
-				local Height = Options.Size.Y.Offset
+				local Height = FullHeight()
 				local Y = Position.Y + Box.AbsoluteSize.Y + 7
 
 				if Y + Height > Overlay.AbsoluteSize.Y then
@@ -779,7 +805,13 @@ function Library:CreateWindow(WindowConfig)
 
 				if #OptionList > 0 then
 					PositionOptions()
+
+					if not Options.Visible then
+						Options.Size = UDim2.new(Options.Size.X, UDim.new())
+					end
+
 					Options.Visible = true
+					Slide(Options, FullHeight())
 					Elements.ScrollingEnabled = false
 					OpenBox = Box
 					OpenOptions = Options
@@ -826,10 +858,7 @@ function Library:CreateWindow(WindowConfig)
 
 				table.clear(OptionButtons)
 
-				Options.Size = UDim2.fromOffset(
-					OptionsWidth,
-					math.min(#OptionList, MaxVisibleOptions) * OptionHeight
-				)
+				Options.Size = UDim2.fromOffset(OptionsWidth, FullHeight())
 
 				for _, OptionName in OptionList do
 					local Button = New("TextButton", {
@@ -870,7 +899,7 @@ function Library:CreateWindow(WindowConfig)
 					Fire()
 				end
 
-				if Options.Visible then
+				if OpenOptions == Options then
 					Show()
 				end
 			end
@@ -879,7 +908,7 @@ function Library:CreateWindow(WindowConfig)
 			Apply(DropdownConfig.CurrentOption)
 
 			Box.MouseButton1Click:Connect(function()
-				if Options.Visible then
+				if OpenOptions == Options then
 					CloseDropdown()
 				else
 					Show()

@@ -285,7 +285,7 @@ function Library:CreateWindow(WindowConfig)
 		BackgroundColor3 = Theme.Accent,
 		BackgroundTransparency = 1,
 		Position = UDim2.fromScale(1, 1),
-		Size = UDim2.fromOffset(18, 18),
+		Size = UDim2.fromOffset(15, 15),
 		Active = true,
 		ZIndex = 2
 	}, Main)

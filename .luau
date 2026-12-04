@@ -159,6 +159,7 @@ function Library:CreateWindow(WindowConfig)
 	end
 
 	local Slides = {}
+	local Bars = {}
 
 	local function Slide(Options, Height)
 		local Running = Slides[Options]
@@ -167,7 +168,8 @@ function Library:CreateWindow(WindowConfig)
 			Running:Cancel()
 		end
 
-		Options.ScrollBarImageTransparency = 1
+		Bars[Options] = Bars[Options] or Options.ScrollBarThickness
+		Options.ScrollBarThickness = 0
 
 		local Current = Tween(Options, 0.2, {
 			Size = UDim2.new(Options.Size.X, UDim.new(0, Height))
@@ -180,7 +182,7 @@ function Library:CreateWindow(WindowConfig)
 				if Height == 0 then
 					Options.Visible = false
 				else
-					Options.ScrollBarImageTransparency = 0
+					Options.ScrollBarThickness = Bars[Options]
 				end
 			end
 		end)

@@ -9,6 +9,10 @@ local Theme = {
 	Panel = Color3.fromRGB(19, 17, 25),
 	Stroke = Color3.fromRGB(24, 23, 30),
 	Element = Color3.fromRGB(24, 27, 35),
+	Row = Color3.fromRGB(27, 26, 36),
+	RowHover = Color3.fromRGB(33, 32, 44),
+	RowStroke = Color3.fromRGB(42, 41, 56),
+	Field = Color3.fromRGB(15, 14, 19),
 	Accent = Color3.fromRGB(76, 98, 160),
 	AccentHover = Color3.fromRGB(91, 115, 180),
 	AccentPress = Color3.fromRGB(62, 80, 135),
@@ -48,6 +52,25 @@ local function Round(Parent, Radius)
 	New("UICorner", {
 		CornerRadius = UDim.new(0, Radius or 8)
 	}, Parent)
+end
+
+local function Card(Object, Top, Bottom)
+	Object.BackgroundColor3 = Theme.Row
+	Object.BackgroundTransparency = 0
+
+	Round(Object, 6)
+
+	New("UIStroke", {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Color = Theme.RowStroke
+	}, Object)
+
+	New("UIPadding", {
+		PaddingTop = UDim.new(0, Top or 0),
+		PaddingBottom = UDim.new(0, Bottom or 0),
+		PaddingLeft = UDim.new(0, 10),
+		PaddingRight = UDim.new(0, 8)
+	}, Object)
 end
 
 local function Tween(Object, Duration, Goal, Style, Direction)
@@ -524,7 +547,7 @@ function Library:CreateWindow(WindowConfig)
 
 		New("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 10)
+			Padding = UDim.new(0, 8)
 		}, Elements)
 
 		local function SelectTab()
@@ -572,27 +595,48 @@ function Library:CreateWindow(WindowConfig)
 		end
 
 		function Tab:CreateSection(SectionConfig)
-			return New("TextLabel", {
-				Size = UDim2.new(1, 0, 0, 23),
-				Text = SectionConfig.Name,
-				TextTransparency = 0.3
+			local Section = New("Frame", {
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, 34)
 			}, Elements)
+
+			New("Frame", {
+				AnchorPoint = Vector2.new(0, 1),
+				BackgroundColor3 = Theme.Accent,
+				Position = UDim2.fromScale(0, 1),
+				Size = UDim2.new(1, 0, 0, 1)
+			}, Section)
+
+			return New("TextLabel", {
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 0, 1, -6),
+				Size = UDim2.new(1, 0, 0, 16),
+				Text = string.upper(SectionConfig.Name),
+				TextColor3 = Theme.Highlight,
+				TextSize = 12
+			}, Section)
 		end
 
 		function Tab:CreateToggle(ToggleConfig)
 			local Toggle = New("TextButton", {
-				Size = UDim2.new(1, 0, 0, 23),
+				AutoButtonColor = false,
+				Size = UDim2.new(1, 0, 0, 34),
 				Text = ToggleConfig.Name,
 				TextTransparency = ToggleConfig.CurrentValue and 0 or 0.7
 			}, Elements)
+			Card(Toggle)
 
 			local Box = New("Frame", {
 				AnchorPoint = Vector2.new(1, 0.5),
-				BackgroundColor3 = Theme.Element,
+				BackgroundColor3 = Theme.Field,
 				Position = UDim2.fromScale(1, 0.5),
 				Size = UDim2.fromOffset(23, 23)
 			}, Toggle)
-			Round(Box, 3)
+			Round(Box, 4)
+
+			New("UIStroke", {
+				Color = Theme.RowStroke
+			}, Box)
 
 			local Checkmark = New("ImageLabel", {
 				AnchorPoint = Vector2.new(0.5, 0.5),
@@ -611,7 +655,7 @@ function Library:CreateWindow(WindowConfig)
 				local Size = On and 16 or 0
 
 				Tween(Box, 0.3, {
-					BackgroundColor3 = On and Theme.Accent or Theme.Element
+					BackgroundColor3 = On and Theme.Accent or Theme.Field
 				})
 
 				Tween(Toggle, 0.3, {
@@ -632,6 +676,18 @@ function Library:CreateWindow(WindowConfig)
 				end
 			end
 
+			Toggle.MouseEnter:Connect(function()
+				Tween(Toggle, 0.15, {
+					BackgroundColor3 = Theme.RowHover
+				})
+			end)
+
+			Toggle.MouseLeave:Connect(function()
+				Tween(Toggle, 0.15, {
+					BackgroundColor3 = Theme.Row
+				})
+			end)
+
 			Toggle.MouseButton1Click:Connect(function()
 				ToggleObject:Set(not ToggleObject.CurrentValue)
 			end)
@@ -648,22 +704,24 @@ function Library:CreateWindow(WindowConfig)
 			local CircleSize = 12
 
 			local Slider = New("TextLabel", {
-				Size = UDim2.new(1, 0, 0, 30),
+				Size = UDim2.new(1, 0, 0, 48),
 				Text = SliderConfig.Name,
 				TextYAlignment = Enum.TextYAlignment.Top
 			}, Elements)
+			Card(Slider, 8, 11)
 
 			local ValueLabel = New("TextLabel", {
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -5, 0, 0),
+				Position = UDim2.fromScale(1, 0),
 				Size = UDim2.fromScale(0.5, 1),
+				TextColor3 = Theme.Highlight,
 				TextXAlignment = Enum.TextXAlignment.Right,
 				TextYAlignment = Enum.TextYAlignment.Top
 			}, Slider)
 
 			local Bar = New("Frame", {
 				AnchorPoint = Vector2.new(0, 1),
-				BackgroundColor3 = Theme.Element,
+				BackgroundColor3 = Theme.Field,
 				Position = UDim2.fromScale(0, 1),
 				Size = UDim2.new(1, 0, 0, 5)
 			}, Slider)
@@ -740,20 +798,26 @@ function Library:CreateWindow(WindowConfig)
 			local DropdownObject = {}
 
 			local Dropdown = New("TextLabel", {
-				Size = UDim2.new(1, 0, 0, 23),
+				Size = UDim2.new(1, 0, 0, 34),
 				Text = DropdownConfig.Name
 			}, Elements)
+			Card(Dropdown)
 
 			local Box = New("TextButton", {
 				AnchorPoint = Vector2.new(1, 0.5),
 				AutoButtonColor = false,
-				BackgroundColor3 = Theme.Element,
+				BackgroundColor3 = Theme.Field,
 				BackgroundTransparency = 0,
 				Position = UDim2.fromScale(1, 0.5),
-				Size = UDim2.fromOffset(100, 23),
+				Size = UDim2.fromOffset(100, 24),
 				Text = ""
 			}, Dropdown)
-			Round(Box, 3)
+			Round(Box, 4)
+
+			New("UIStroke", {
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.RowStroke
+			}, Box)
 
 			local Selected = New("TextLabel", {
 				Size = UDim2.fromScale(1, 1),
@@ -774,7 +838,7 @@ function Library:CreateWindow(WindowConfig)
 			}, Box)
 
 			local Options = NewScroller({
-				BackgroundColor3 = Theme.Element,
+				BackgroundColor3 = Theme.Field,
 				Visible = false
 			}, Main)
 			Round(Options, 3)
@@ -931,7 +995,7 @@ function Library:CreateWindow(WindowConfig)
 				AutoButtonColor = false,
 				BackgroundColor3 = Theme.Accent,
 				BackgroundTransparency = 0,
-				Size = UDim2.new(1, 0, 0, 30),
+				Size = UDim2.new(1, 0, 0, 34),
 				Text = ButtonConfig.Name,
 				TextXAlignment = Enum.TextXAlignment.Center
 			}, Elements)
@@ -985,8 +1049,11 @@ function Library:CreateWindow(WindowConfig)
 
 		function Tab:CreateLabel(LabelConfig)
 			local Label = New("TextLabel", {
+				Font = Enum.Font.Gotham,
 				Size = UDim2.new(1, 0, 0, 30),
 				Text = LabelConfig.Name,
+				TextSize = 13,
+				TextTransparency = 0.35,
 				TextWrapped = true
 			}, Elements)
 

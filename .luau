@@ -283,9 +283,11 @@ function Library:CreateWindow(WindowConfig)
 	local ResizeHandle = New("Frame", {
 		AnchorPoint = Vector2.new(1, 1),
 		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 1,
 		Position = UDim2.fromScale(1, 1),
-		Size = UDim2.fromOffset(12, 12),
-		Active = true
+		Size = UDim2.fromOffset(18, 18),
+		Active = true,
+		ZIndex = 2
 	}, Main)
 	Round(ResizeHandle, 3)
 
@@ -295,6 +297,18 @@ function Library:CreateWindow(WindowConfig)
 	table.insert(Connections, OnDrag(ResizeHandle, function(Input)
 		ResizeStart = Input.Position
 		StartSize = Main.AbsoluteSize
+
+		Tween(ResizeHandle, 0.15, {
+			BackgroundTransparency = 0
+		})
+
+		Input.Changed:Connect(function()
+			if Input.UserInputState == Enum.UserInputState.End then
+				Tween(ResizeHandle, 0.15, {
+					BackgroundTransparency = 1
+				})
+			end
+		end)
 	end, function(Input)
 		local Delta = Input.Position - ResizeStart
 

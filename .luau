@@ -577,6 +577,7 @@ function Library:CreateWindow(WindowConfig)
 			return New("TextLabel", {
 				Size = UDim2.new(1, 0, 0, 23),
 				Text = SectionConfig.Name,
+				TextColor3 = Theme.Highlight,
 				TextTransparency = 0.3
 			}, Elements)
 		end

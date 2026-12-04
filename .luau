@@ -167,6 +167,8 @@ function Library:CreateWindow(WindowConfig)
 			Running:Cancel()
 		end
 
+		Options.ScrollBarImageTransparency = 1
+
 		local Current = Tween(Options, 0.2, {
 			Size = UDim2.new(Options.Size.X, UDim.new(0, Height))
 		})
@@ -174,8 +176,12 @@ function Library:CreateWindow(WindowConfig)
 		Slides[Options] = Current
 
 		Current.Completed:Connect(function(State)
-			if State == Enum.PlaybackState.Completed and Height == 0 then
-				Options.Visible = false
+			if State == Enum.PlaybackState.Completed then
+				if Height == 0 then
+					Options.Visible = false
+				else
+					Options.ScrollBarImageTransparency = 0
+				end
 			end
 		end)
 	end
